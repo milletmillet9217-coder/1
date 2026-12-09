@@ -272,7 +272,7 @@ function renderList(rows, colors) {
 
   const empty = $('#empty');
   empty.hidden = shown.length > 0;
-  empty.textContent = rows.length ? '조건에 맞는 기록이 없어요.' : '아직 기록이 없어요. 첫 기록을 남겨 보세요 ✨';
+  empty.textContent = rows.length ? '조건에 맞는 기록이 없어요.' : '아직 기록이 없어요. 첫 기록을 남기거나 "예시 자료 불러오기"를 눌러 보세요 ✨';
 }
 
 function yearTotals(y) {
@@ -486,25 +486,58 @@ async function importFile(file) {
       });
     }
     if (!list.length) { toast('가져올 기록을 찾지 못했어요. 열 이름(날짜·항목·금액)을 확인해 주세요'); return; }
-
-    // 이미 있는 것과 똑같은 기록은 빼고 넣는다
-    const sig = (r) => [r.date, r.kind, r.item, Number(r.amount), r.category, r.payment || ''].join('|');
-    const have = new Set(state.rows.map(sig));
-    const fresh = list.filter((r) => !have.has(sig(r)));
-    const dup = list.length - fresh.length;
-    if (!fresh.length) { toast(`${list.length}건 모두 이미 들어 있어요`); return; }
-    if (!confirm(`${fresh.length}건을 가계부에 추가할까요?` + (dup ? `\n(이미 있는 ${dup}건은 건너뜁니다)` : ''))) return;
-
-    const saved = await state.store.addMany(fresh);
-    state.rows.push(...saved);
-    state.y = Number(fresh[0].date.slice(0, 4));
-    state.m = Number(fresh[0].date.slice(5, 7));
-    resetForm();
-    render();
-    toast(`${fresh.length}건을 가져왔어요 🎁`);
+    await addImported(list, list[0].date);
   } catch (err) {
     console.error(err);
     toast('가져오지 못했어요: ' + (err.message || err));
+  }
+}
+
+// 가져온 기록을 가계부에 넣는다. 이미 있는 것과 똑같은 기록은 빼고 넣는다.
+// showDate: 넣은 뒤 보여 줄 달을 정하는 날짜('YYYY-MM-DD')
+async function addImported(list, showDate, label = '') {
+  const sig = (r) => [r.date, r.kind, r.item, Number(r.amount), r.category, r.payment || ''].join('|');
+  const have = new Set(state.rows.map(sig));
+  const fresh = list.filter((r) => !have.has(sig(r)));
+  const dup = list.length - fresh.length;
+  if (!fresh.length) { toast(`${list.length}건 모두 이미 들어 있어요`); return; }
+  if (!confirm(`${label}${fresh.length}건을 가계부에 추가할까요?` + (dup ? `\n(이미 있는 ${dup}건은 건너뜁니다)` : ''))) return;
+
+  const saved = await state.store.addMany(fresh);
+  state.rows.push(...saved);
+  state.y = Number(showDate.slice(0, 4));
+  state.m = Number(showDate.slice(5, 7));
+  state.filterDay = null;
+  resetForm();
+  render();
+  toast(`${fresh.length}건을 가져왔어요 🎁`);
+}
+
+// 예시 자료: 연습용 엑셀 6개(2026년 7~12월, 가상의 가족)를 미리 변환해 둔 sample-data.json
+async function loadSample() {
+  const btn = $('#sampleBtn');
+  btn.disabled = true;
+  try {
+    const res = await fetch('sample-data.json');
+    if (!res.ok) throw new Error('예시 자료 파일을 찾지 못했어요');
+    const list = (await res.json())
+      .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.item && Number(r.amount) > 0)
+      .map((r) => ({
+        date: r.date,
+        kind: r.kind === '수입' ? '수입' : '지출',
+        item: String(r.item),
+        amount: Math.round(Number(r.amount)),
+        category: String(r.category || '기타'),
+        payment: String(r.payment || ''),
+      }));
+    if (!list.length) throw new Error('예시 자료가 비어 있어요');
+    const last = list.reduce((a, r) => (r.date > a ? r.date : a), list[0].date);
+    await addImported(list, last, '예시 자료(가상의 가족, 2026년 7~12월) ');
+  } catch (err) {
+    console.error(err);
+    toast('예시 자료를 불러오지 못했어요: ' + (err.message || err));
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -580,6 +613,7 @@ function bindUI() {
     if (file) await importFile(file);
   });
   $('#exportBtn').addEventListener('click', exportCsv);
+  $('#sampleBtn').addEventListener('click', loadSample);
 
   // 로그인 · 회원가입
   $('#authForm').addEventListener('submit', async (e) => {

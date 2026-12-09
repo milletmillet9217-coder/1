@@ -39,6 +39,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `features/`: 기능별 파일(예산 `budget`, 달력 `calendar`, 소비 분석 `insights`, 결산 카드 이미지 `sharecard`). 각 기능은 JS·CSS 한 쌍이고, `app.js` 맨 아래의 `window.Ledger` 창구(`Ledger.on('render', ...)` 등)만 써서 붙는다. 새 기능도 같은 방식으로 추가한다.
 - `supabase/schema.sql`: 거래 내역 표(`transactions`)와 설정 표(`settings`, 예산 등 저장) + GRANT + RLS.
 - `11월_가계지출.xlsx`, `월별지출-더보기/`: 연습용 엑셀. 앱의 "엑셀 가져오기"로 불러올 수 있다.
+- `sample-data.json`: 위 엑셀 6개(204건)를 합쳐 변환한 파일. 앱의 "예시 자료 불러오기" 버튼이 읽는다. 엑셀을 바꾸면 이 파일도 다시 만들어야 한다.
 
 ## 엑셀 자료 형식
 
