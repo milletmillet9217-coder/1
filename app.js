@@ -46,6 +46,13 @@ const LocalStore = {
     return rows[i];
   },
   async remove(id) { this._save(this._read().filter((r) => r.id !== id)); },
+  async removeMany(ids) { const set = new Set(ids); this._save(this._read().filter((r) => !set.has(r.id))); },
+  async updateMany(ids, patch) {
+    const set = new Set(ids);
+    const rows = this._read().map((r) => (set.has(r.id) ? { ...r, ...patch } : r));
+    this._save(rows);
+    return rows.filter((r) => set.has(r.id));
+  },
   skey: 'ledger.settings.v1',
   async loadSettings() { try { return JSON.parse(localStorage.getItem(this.skey) || '{}'); } catch { return {}; } },
   async saveSetting(key, value) {
@@ -73,6 +80,14 @@ function makeSupaStore(sb) {
     async addMany(list) { return check(await t().insert(list).select(COLS)); },
     async update(id, patch) { return check(await t().update(patch).eq('id', id).select(COLS).single()); },
     async remove(id) { check(await t().delete().eq('id', id)); },
+    async removeMany(ids) {
+      for (let i = 0; i < ids.length; i += 200) check(await t().delete().in('id', ids.slice(i, i + 200)));
+    },
+    async updateMany(ids, patch) {
+      const out = [];
+      for (let i = 0; i < ids.length; i += 200) out.push(...check(await t().update(patch).in('id', ids.slice(i, i + 200)).select(COLS)));
+      return out;
+    },
     async loadSettings() {
       const rows = check(await sb.from('settings').select('key,value'));
       return Object.fromEntries(rows.map((r) => [r.key, r.value]));
@@ -745,3 +760,82 @@ window.Ledger = {
     },
   },
 };
+
+/* ---------- 기능 모듈이 기록을 넣고·고치고·지울 때 쓰는 창구 ---------- */
+// 들어온 값을 가계부 기록 모양으로 다듬는다. 쓸 수 없는 값이면 null.
+function normalizeRow(r) {
+  if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))) return null;
+  const amount = Math.round(Number(r.amount));
+  const item = String(r.item ?? '').trim().slice(0, 60);
+  if (!item || !(amount > 0)) return null;
+  return {
+    date: String(r.date),
+    kind: r.kind === '수입' ? '수입' : '지출',
+    item,
+    amount,
+    category: (String(r.category ?? '').trim() || '기타').slice(0, 20),
+    payment: String(r.payment ?? '').trim().slice(0, 20),
+  };
+}
+const rowSig = (r) => [r.date, r.kind, r.item, Number(r.amount), r.category, r.payment || ''].join('|');
+
+Object.assign(window.Ledger, {
+  rowSig,
+  // 기록 여러 건 넣기. 이미 똑같은 기록이 있으면 건너뛴다(dedupe: false 면 그대로 넣음). 넣은 건수를 돌려준다.
+  async addRows(list, { dedupe = true } = {}) {
+    let fresh = (list || []).map(normalizeRow).filter(Boolean);
+    if (dedupe) {
+      const have = new Set(state.rows.map(rowSig));
+      fresh = fresh.filter((r) => !have.has(rowSig(r)));
+    }
+    if (!fresh.length) return 0;
+    const saved = await state.store.addMany(fresh);
+    state.rows.push(...saved);
+    render();
+    return saved.length;
+  },
+  // 기록 여러 건 지우기 (id 목록). 지운 건수를 돌려준다. 되돌릴 수 없다.
+  async removeRows(ids) {
+    const set = new Set(ids);
+    const target = state.rows.filter((r) => set.has(r.id)).map((r) => r.id);
+    if (!target.length) return 0;
+    await state.store.removeMany(target);
+    state.rows = state.rows.filter((r) => !set.has(r.id));
+    if (state.editingId && set.has(state.editingId)) resetForm();
+    render();
+    return target.length;
+  },
+  // 기록 여러 건의 일부 값(구분·항목·카테고리·결제수단)을 한꺼번에 고친다. 고친 건수를 돌려준다.
+  async updateRows(ids, patch) {
+    const clean = {};
+    ['kind', 'item', 'category', 'payment'].forEach((k) => {
+      if (patch && typeof patch[k] === 'string') clean[k] = patch[k].trim().slice(0, k === 'item' ? 60 : 20);
+    });
+    if (clean.kind && clean.kind !== '수입' && clean.kind !== '지출') delete clean.kind;
+    if ('item' in clean && !clean.item) delete clean.item;
+    if ('category' in clean && !clean.category) delete clean.category;
+    const set = new Set(ids);
+    const target = state.rows.filter((r) => set.has(r.id)).map((r) => r.id);
+    if (!target.length || !Object.keys(clean).length) return 0;
+    const saved = await state.store.updateMany(target, clean);
+    const byId = new Map(saved.map((r) => [r.id, r]));
+    state.rows = state.rows.map((r) => byId.get(r.id) || r);
+    render();
+    return saved.length;
+  },
+  // 입력 칸을 미리 채운다 (수정 중일 때는 건드리지 않고 false). 값이 있는 것만 채운다.
+  fillForm(v) {
+    if (state.editingId || !v) return false;
+    const f = $('#entryForm');
+    if (v.kind === '수입' || v.kind === '지출') f.kind.value = v.kind;
+    if (v.item != null) f.item.value = String(v.item).slice(0, 60);
+    if (v.amount != null && Number(v.amount) > 0) f.amount.value = Math.round(Number(v.amount)).toLocaleString('ko-KR');
+    if (v.category != null) f.category.value = String(v.category).slice(0, 20);
+    if (v.payment != null) f.payment.value = String(v.payment).slice(0, 20);
+    if (window.Ledger.setView) window.Ledger.setView('entry');
+    (f.amount.value ? f.item : f.amount).focus({ preventScroll: true });
+    return true;
+  },
+  // 저장된 설정 전체의 사본 (백업용)
+  allSettings: () => JSON.parse(JSON.stringify(state.settings)),
+});

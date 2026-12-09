@@ -1,0 +1,81 @@
+/* 저축 목표 */
+#goalsCard .goal-empty { margin: 0; color: var(--muted); }
+#goalsCard .goal-sub { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+#goalsCard .goal-overall {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+#goalsCard .goal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+#goalsCard .goal-tile {
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 14px;
+}
+#goalsCard .goal-name { margin: 0 0 4px; font-weight: 600; overflow-wrap: anywhere; }
+#goalsCard .goal-nums {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+#goalsCard .goal-track {
+  height: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+#goalsCard .goal-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pine);
+  transition: width 0.4s ease;
+}
+#goalsCard .goal-done .goal-fill {
+  background: linear-gradient(90deg, #f2d596, var(--gold-deep));
+}
+
+#goalsCard .goal-remain { margin: 8px 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#goalsCard .goal-reached { color: var(--gold); font-weight: 600; }
+#goalsCard .goal-due {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#goalsCard .goal-dday { color: var(--cream); font-weight: 600; }
+#goalsCard .goal-late { color: var(--berry); font-weight: 600; }
+
+#goalsCard .goal-add-label { margin: 14px 0 6px; color: var(--muted); font-size: 0.82rem; }
+#goalsCard .goal-add { display: flex; flex-wrap: wrap; gap: 6px; }
+#goalsCard .goal-amt { flex: 1 1 110px; min-width: 0; font-variant-numeric: tabular-nums; }
+#goalsCard .goal-tools { display: flex; gap: 12px; margin-top: 6px; }
+
+#goalsCard .goal-form { margin-top: 4px; }
+#goalsCard .goal-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+#goalsCard .goal-form label { min-width: 0; }
+#goalsCard .goal-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+@media (max-width: 560px) {
+  #goalsCard .goal-grid,
+  #goalsCard .goal-form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #goalsCard .goal-fill { transition: none; }
+}

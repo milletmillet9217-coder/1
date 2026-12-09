@@ -16,6 +16,12 @@
   <link rel="stylesheet" href="features/calendar.css" />
   <link rel="stylesheet" href="features/insights.css" />
   <link rel="stylesheet" href="features/sharecard.css" />
+  <link rel="stylesheet" href="features/recurring.css" />
+  <link rel="stylesheet" href="features/goals.css" />
+  <link rel="stylesheet" href="features/search.css" />
+  <link rel="stylesheet" href="features/trends.css" />
+  <link rel="stylesheet" href="features/quickadd.css" />
+  <link rel="stylesheet" href="features/datatools.css" />
   <link rel="stylesheet" href="features/dashboard.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="app.js" defer></script>
@@ -23,6 +29,12 @@
   <script src="features/calendar.js" defer></script>
   <script src="features/insights.js" defer></script>
   <script src="features/sharecard.js" defer></script>
+  <script src="features/recurring.js" defer></script>
+  <script src="features/goals.js" defer></script>
+  <script src="features/search.js" defer></script>
+  <script src="features/trends.js" defer></script>
+  <script src="features/quickadd.js" defer></script>
+  <script src="features/datatools.js" defer></script>
   <script src="features/dashboard.js" defer></script>
 </head>
 <body>
@@ -79,9 +91,11 @@
       <button class="view-tab on" type="button" role="tab" data-view="dashboard" aria-selected="true">대시보드</button>
       <button class="view-tab" type="button" role="tab" data-view="entry" aria-selected="false">입력</button>
       <button class="view-tab" type="button" role="tab" data-view="list" aria-selected="false">내역 조회</button>
-      <button class="view-tab" type="button" role="tab" data-view="budget" aria-selected="false">예산</button>
+      <button class="view-tab" type="button" role="tab" data-view="search" aria-selected="false">검색</button>
+      <button class="view-tab" type="button" role="tab" data-view="budget" aria-selected="false">예산·목표</button>
       <button class="view-tab" type="button" role="tab" data-view="calendar" aria-selected="false">달력·분석</button>
       <button class="view-tab" type="button" role="tab" data-view="year" aria-selected="false">연말 결산</button>
+      <button class="view-tab" type="button" role="tab" data-view="settings" aria-selected="false">설정</button>
     </div>
     <section id="dashboardView" class="card dash" aria-label="월별 대시보드"></section>
 
@@ -105,6 +119,8 @@
 
     <!-- 예산 (features/budget.js 가 채움) -->
     <section id="budgetCard" class="card" hidden></section>
+    <!-- 저축 목표 (features/goals.js 가 채움) -->
+    <section id="goalsCard" class="card" hidden></section>
 
     <div class="grid">
       <!-- 입력 -->
@@ -113,6 +129,8 @@
           <h3 id="formTitle">새 기록 남기기</h3>
           <button id="cancelEdit" class="link-btn" type="button" hidden>수정 취소</button>
         </div>
+        <!-- 자주 쓰는 항목 (features/quickadd.js 가 채움) -->
+        <div id="quickSlot" hidden></div>
         <form id="entryForm" autocomplete="off">
           <div class="kind-toggle" role="radiogroup" aria-label="구분">
             <label><input type="radio" name="kind" value="지출" checked /><span>지출</span></label>
@@ -149,11 +167,23 @@
       </section>
     </div>
 
+    <!-- 고정 지출·수입 (features/recurring.js 가 채움) -->
+    <section id="recurringCard" class="card" hidden></section>
+
     <!-- 달력 · 한눈에 보기 (features/calendar.js, features/insights.js 가 채움) -->
     <div class="grid even">
       <section id="calendarCard" class="card" hidden></section>
       <section id="insightCard" class="card" hidden></section>
     </div>
+
+    <!-- 월별 추세 (features/trends.js 가 채움) -->
+    <section id="trendsCard" class="card" hidden></section>
+
+    <!-- 통합 검색 (features/search.js 가 채움) -->
+    <section id="searchCard" class="card" hidden></section>
+
+    <!-- 데이터 관리 (features/datatools.js 가 채움) -->
+    <section id="dataCard" class="card" hidden></section>
 
     <!-- 내역 -->
     <section class="card list-card">

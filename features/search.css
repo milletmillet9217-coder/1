@@ -1,0 +1,57 @@
+/* 통합 검색 */
+#searchCard { min-width: 0; }
+
+.srch-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.srch-form label { min-width: 0; }
+.srch-form input, .srch-form select { width: 100%; min-width: 0; box-sizing: border-box; }
+.srch-wide { grid-column: 1 / -1; }
+
+#searchCard select {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--cream);
+  font: inherit;
+}
+#searchCard select option { background: #131c33; color: var(--cream); }
+
+.srch-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.srch-presets .link-btn { margin-left: auto; }
+
+.srch-summary {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 10px;
+}
+.srch-sum-text { font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 700; }
+
+.srch-table-wrap {
+  overflow-x: auto; max-width: 100%; border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.srch-table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+.srch-table th {
+  text-align: left; font-weight: 700; padding: 9px 10px;
+  background: #24304d; color: var(--cream);
+}
+.srch-table td { padding: 9px 10px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.srch-table .r { text-align: right; font-variant-numeric: tabular-nums; }
+.srch-table td.d { font-variant-numeric: tabular-nums; color: var(--muted); }
+.srch-table td.inc { color: var(--pine); }
+.srch-table tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+
+.srch-more { text-align: center; margin-top: 12px; }
+.srch-empty { text-align: center; color: var(--muted); padding: 30px 0 14px; margin: 0; }
+
+@media (max-width: 820px) {
+  .srch-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .srch-form { grid-template-columns: minmax(0, 1fr); }
+  .srch-presets .link-btn { margin-left: 0; }
+}

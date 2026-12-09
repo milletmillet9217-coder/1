@@ -70,7 +70,9 @@ h1 { font-family: var(--serif); font-size: 28px; margin: 0; letter-spacing: 0.02
   max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
-main { max-width: 1080px; margin: 0 auto; padding: 8px 20px 40px; display: grid; gap: 18px; }
+main { max-width: 1080px; margin: 0 auto; padding: 8px 20px 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+/* 넓은 표가 들어 있어도 카드가 화면 밖으로 늘어나지 않게 한다 */
+main > * { min-width: 0; }
 
 .card {
   background: var(--card);

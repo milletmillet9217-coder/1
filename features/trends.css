@@ -1,0 +1,97 @@
+/* 월별 추세 (features/trends.js 가 채움) */
+.trend-empty { margin: 0; font-size: 14px; }
+
+/* ---------- 막대 그래프 ---------- */
+.trend-chart {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  width: 100%;
+}
+.trend-col {
+  appearance: none; background: none; border: 0; padding: 4px 0 0; margin: 0;
+  font: inherit; color: var(--cream); cursor: pointer;
+  display: flex; flex-direction: column; align-items: stretch;
+  min-width: 0; border-radius: 10px;
+}
+.trend-col.trend-cur { background: rgba(232, 194, 122, 0.08); }
+.trend-col:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.trend-track { position: relative; display: block; width: 100%; height: 200px; }
+.trend-stack {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column-reverse;
+  border-radius: 6px 6px 2px 2px; overflow: hidden;
+  transition: height 0.4s ease;
+}
+.trend-seg { display: block; width: 100%; flex: 0 0 auto; transition: height 0.4s ease; }
+.trend-val {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  font-size: 11px; line-height: 1; color: var(--cream);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.trend-none {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  border-radius: 2px; background: rgba(255, 248, 235, 0.25);
+}
+.trend-mlabel {
+  margin-top: 6px; font-size: 12px; line-height: 1.2; color: var(--muted);
+  text-align: center; white-space: nowrap;
+}
+.trend-col:hover .trend-mlabel { color: var(--cream); }
+.trend-col.trend-cur .trend-mlabel { color: var(--gold); font-weight: 700; }
+
+.trend-legend {
+  list-style: none; margin: 16px 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; gap: 8px 14px;
+  font-size: 12px; color: var(--muted);
+}
+.trend-key { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.trend-dot { display: inline-block; flex: 0 0 auto; width: 10px; height: 10px; border-radius: 3px; }
+
+/* ---------- 카테고리별 월 비교 표 ---------- */
+.trend-table-wrap {
+  margin-top: 18px; max-width: 100%;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--card-line); border-radius: 12px;
+}
+.trend-table {
+  border-collapse: separate; border-spacing: 0; width: 100%;
+  font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums;
+  color: var(--cream);
+}
+.trend-table th, .trend-table td {
+  padding: 9px 10px; text-align: right;
+  border-bottom: 1px solid rgba(232, 194, 122, 0.12);
+}
+.trend-table thead th {
+  background: #24304d; color: var(--muted); font-weight: 600;
+}
+.trend-table tbody tr:last-child th, .trend-table tbody tr:last-child td { border-bottom: 0; }
+.trend-table .trend-name {
+  position: sticky; left: 0; z-index: 1;
+  background: #1a2340; text-align: left; font-weight: 400;
+}
+.trend-table thead .trend-name { z-index: 2; color: var(--muted); font-weight: 600; }
+.trend-table .trend-cur { box-shadow: inset 0 0 0 999px rgba(232, 194, 122, 0.12); }
+.trend-table .trend-chg { color: var(--cream); }
+.trend-table .trend-total th, .trend-table .trend-total td {
+  font-weight: 700; border-top: 1px solid var(--card-line);
+}
+.trend-blank { color: var(--muted); }
+.trend-up { color: var(--berry); }
+.trend-down { color: var(--pine); }
+.trend-flat { color: var(--muted); }
+
+/* ---------- 작은 화면 ---------- */
+@media (max-width: 560px) {
+  .trend-chart { gap: 4px; }
+  .trend-val { display: none; }
+  .trend-mlabel { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trend-stack, .trend-seg { transition: none; }
+}

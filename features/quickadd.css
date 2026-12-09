@@ -1,0 +1,61 @@
+/* 자주 쓰는 항목 칩 (features/quickadd.js) */
+#quickSlot { margin-bottom: 12px; }
+#quickSlot:empty { display: none; }
+
+.quick-label { margin: 0 0 6px; font-size: 12px; }
+
+.quick-row { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+
+.quick-chip {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--cream);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.quick-chip:hover {
+  background: rgba(232, 194, 122, 0.12);
+  border-color: var(--card-line);
+}
+.quick-chip:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.quick-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--pine);
+  vertical-align: middle;
+}
+
+.quick-name {
+  display: inline-block;
+  min-width: 0;
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-amt {
+  flex: 0 0 auto;
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

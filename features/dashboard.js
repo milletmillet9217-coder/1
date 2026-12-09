@@ -17,11 +17,13 @@
   // 메뉴마다 보여 줄 화면 조각 (main 바로 아래 요소들)
   var VIEWS = {
     dashboard: ['#dashboardView'],
-    entry: ['.summary', '.grid:not(.even)'],
+    entry: ['.summary', '.grid:not(.even)', '#recurringCard'],
     list: ['.summary', '.list-card'],
-    budget: ['#budgetCard'],
-    calendar: ['.grid.even'],
+    search: ['#searchCard'],
+    budget: ['#budgetCard', '#goalsCard'],
+    calendar: ['.grid.even', '#trendsCard'],
     year: ['.year-card', '.wrap'],
+    settings: ['#dataCard'],
   };
   var view = 'dashboard';
   function currentView() { return view; }
@@ -152,6 +154,9 @@
     last = payload;
     draw();
   });
+
+  // 다른 기능이 메뉴를 바꿀 수 있게 창구에 올려 둔다
+  L.setView = function (name) { setView(name, true); };
 
   // 다른 메뉴에서 날짜·카테고리를 골라 "그것만 보기"를 하면 내역 조회 메뉴로 넘어간다
   var origSetDay = L.setDay, origSetCategory = L.setCategory;

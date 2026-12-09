@@ -1,0 +1,66 @@
+/* 데이터 관리 — features/datatools.css */
+#dataCard .dt-stats { margin: 0 0 4px; color: var(--muted); font-size: 0.9rem; }
+
+#dataCard .dt-sec { margin-top: 20px; padding-top: 18px; border-top: 1px dashed var(--card-line); }
+#dataCard .dt-sec h4 { margin: 0 0 4px; font-family: var(--serif); color: var(--gold); font-size: 1rem; }
+#dataCard .dt-note { margin: 0 0 10px; color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+#dataCard .dt-note strong { color: var(--cream); }
+
+#dataCard .dt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+#dataCard .dt-row > select,
+#dataCard .dt-row > input[type="text"] { flex: 1 1 140px; min-width: 0; }
+
+#dataCard select {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--cream);
+  font: inherit;
+  max-width: 100%;
+}
+#dataCard select option { background: #131c33; color: var(--cream); }
+#dataCard select:disabled { opacity: 0.5; }
+
+/* 파일 선택: 진짜 input은 숨기고 라벨을 버튼처럼 */
+#dataCard .dt-file { position: relative; cursor: pointer; display: inline-block; margin: 0; }
+#dataCard .dt-file input[type="file"] {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; cursor: pointer; font-size: 0;
+}
+#dataCard .dt-file input[type="file"]:disabled { cursor: not-allowed; }
+#dataCard .dt-file:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+#dataCard .dt-check {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin-top: 12px; color: var(--cream); font-size: 0.88rem; line-height: 1.5; cursor: pointer;
+}
+#dataCard .dt-check input { margin-top: 3px; flex: none; }
+
+/* 위험 구역 */
+#dataCard .dt-danger-zone {
+  border: 1px solid rgba(214, 90, 120, 0.45);
+  border-top: 1px solid rgba(214, 90, 120, 0.45);
+  background: rgba(214, 90, 120, 0.06);
+  border-radius: 12px;
+  padding: 16px;
+}
+#dataCard .dt-danger-zone h4 { color: var(--berry); }
+#dataCard .dt-warn { margin: 0 0 6px; color: var(--cream); font-size: 0.9rem; line-height: 1.5; }
+#dataCard .dt-danger-zone .dt-note { margin: 10px 0 0; }
+
+#dataCard .dt-danger {
+  background: transparent;
+  border: 1px solid var(--berry);
+  color: var(--berry);
+  white-space: normal;
+}
+#dataCard .dt-danger:hover:not(:disabled) { background: rgba(214, 90, 120, 0.18); }
+#dataCard .dt-danger:disabled { opacity: 0.4; cursor: not-allowed; }
+
+#dataCard.dt-busy { cursor: progress; }
+
+@media (max-width: 480px) {
+  #dataCard .dt-danger-zone { padding: 12px; }
+  #dataCard .dt-row > .btn { flex: 1 1 100%; }
+}

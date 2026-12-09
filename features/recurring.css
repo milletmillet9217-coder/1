@@ -1,0 +1,53 @@
+/* 고정 지출·수입 — features/recurring.css */
+#recurringCard .rec-help { margin: 0 0 12px; color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+
+#recurringCard .rec-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 0 12px; padding: 10px 14px; border-radius: 12px;
+  background: rgba(214, 178, 94, 0.12); border: 1px solid var(--gold);
+}
+#recurringCard .rec-banner-text { flex: 1 1 200px; min-width: 0; font-size: 0.9rem; color: var(--cream); line-height: 1.45; }
+
+#recurringCard .rec-list { list-style: none; margin: 0; padding: 0; }
+#recurringCard .rec-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+  padding: 10px 0; border-top: 1px solid var(--card-line);
+}
+#recurringCard .rec-row:first-child { border-top: 0; }
+#recurringCard .rec-day { flex: 0 0 auto; min-width: 4.8em; color: var(--muted); font-size: 0.82rem; }
+#recurringCard .rec-item {
+  flex: 1 1 8em; min-width: 0; font-weight: 600; color: var(--cream);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#recurringCard .rec-meta { flex: 1 1 8em; min-width: 0; color: var(--muted); font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#recurringCard .rec-amount { flex: 0 0 auto; font-variant-numeric: tabular-nums; font-weight: 600; margin-left: auto; }
+#recurringCard .rec-out { color: var(--berry); }
+#recurringCard .rec-in { color: var(--pine); }
+#recurringCard .rec-status { flex: 0 0 auto; font-size: 0.8rem; }
+#recurringCard .rec-done { color: var(--pine); }
+#recurringCard .rec-todo { color: var(--gold); }
+#recurringCard .rec-actions { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; }
+
+#recurringCard .rec-sug { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--card-line); }
+#recurringCard .rec-sug-title { margin: 0 0 8px; color: var(--muted); font-size: 0.82rem; }
+#recurringCard .rec-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+#recurringCard .rec-chip { max-width: 100%; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#recurringCard .rec-form { display: grid; gap: 12px; }
+#recurringCard .rec-kind { display: flex; gap: 16px; }
+#recurringCard .rec-radio { display: inline-flex; align-items: center; gap: 6px; color: var(--cream); font-size: 0.92rem; cursor: pointer; }
+#recurringCard .rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+#recurringCard .rec-grid .rec-wide { grid-column: 1 / -1; }
+#recurringCard .rec-grid input { min-width: 0; width: 100%; box-sizing: border-box; }
+#recurringCard input[type="number"] {
+  background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px; padding: 10px 12px; color: var(--cream); font: inherit;
+}
+#recurringCard input[name="amount"] { font-variant-numeric: tabular-nums; }
+#recurringCard .rec-form-actions { display: flex; gap: 8px; }
+
+@media (max-width: 480px) {
+  #recurringCard .rec-item, #recurringCard .rec-meta { flex-basis: 100%; }
+  #recurringCard .rec-amount { margin-left: 0; }
+  #recurringCard .rec-actions { margin-left: auto; }
+}
