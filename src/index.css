@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* 연말 테마 색: 깊은 전나무 초록 밤 + 따뜻한 금빛 + 크랜베리 빨강 + 크림색 카드 */
+@theme {
+  --color-night-950: #0a1c17;
+  --color-night-900: #0f2a22;
+  --color-night-800: #16382e;
+  --color-night-700: #1f4a3d;
+  --color-pine: #2f6b55;
+  --color-gold: #e3b866;
+  --color-gold-soft: #f3dca8;
+  --color-berry: #c8434a;
+  --color-berry-deep: #9d2f38;
+  --color-cream: #fbf6ea;
+  --color-cream-dim: #efe6d2;
+  --color-ink: #23302b;
+  --color-ink-soft: #5d6b64;
+  --font-display: "Gowun Batang", serif;
+  --font-sans: "Noto Sans KR", system-ui, sans-serif;
+}
+
+html { background: var(--color-night-950); }
+body {
+  font-family: var(--font-sans);
+  color: var(--color-cream);
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(227,184,102,.16), transparent 60%),
+    radial-gradient(700px 500px at 95% 0%, rgba(200,67,74,.14), transparent 60%),
+    linear-gradient(180deg, var(--color-night-900), var(--color-night-950));
+  background-attachment: fixed;
+}
+
+/* 크림색 종이 카드 */
+@utility card { @apply rounded-2xl bg-cream text-ink shadow-xl shadow-black/25 p-5; }
+/* 어두운 유리 카드 */
+@utility card-dark { @apply rounded-2xl bg-night-800/70 border border-gold/20 backdrop-blur p-5; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn-gold { @apply btn bg-gold text-night-950 hover:bg-gold-soft; }
+@utility btn-berry { @apply btn bg-berry text-white hover:bg-berry-deep; }
+@utility btn-ghost { @apply btn border border-gold/40 text-gold-soft hover:bg-gold/10; }
+@utility btn-plain { @apply btn border border-ink/15 text-ink hover:bg-ink/5; }
+@utility input { @apply w-full rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm text-ink outline-none focus:border-pine focus:ring-2 focus:ring-pine/20; }
+@utility label { @apply mb-1 block text-xs font-medium text-ink-soft; }
+@utility title { font-family: var(--font-display); font-weight: 700; }
+
+@keyframes snowfall {
+  0% { transform: translate3d(0, -10vh, 0); }
+  100% { transform: translate3d(var(--drift, 20px), 110vh, 0); }
+}
+@keyframes twinkle { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .snowflake, .twinkle { animation: none !important; } }
