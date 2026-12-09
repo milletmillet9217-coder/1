@@ -36,7 +36,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `index.html`, `style.css`, `app.js`: 화면과 동작.
 - `api/config.js`: Vercel 환경변수에서 Supabase 주소·공개용 키를 화면에 전달. 설정이 없으면 앱은 "이 기기에만 저장" 모드(localStorage)로 동작한다.
-- `features/`: 기능별 파일(예산 `budget`, 달력 `calendar`, 소비 분석 `insights`, 결산 카드 이미지 `sharecard`). 각 기능은 JS·CSS 한 쌍이고, `app.js` 맨 아래의 `window.Ledger` 창구(`Ledger.on('render', ...)` 등)만 써서 붙는다. 새 기능도 같은 방식으로 추가한다.
+- `features/`: 기능별 파일(예산 `budget`, 달력 `calendar`, 소비 분석 `insights`, 결산 카드 이미지 `sharecard`, 월별 대시보드 `dashboard`). 각 기능은 JS·CSS 한 쌍이고, `app.js` 맨 아래의 `window.Ledger` 창구(`Ledger.on('render', ...)` 등)만 써서 붙는다. 새 기능도 같은 방식으로 추가한다.
+- `dashboard/index.html`, `dashboard/data.js`: 가상 지출 5건으로 만든 "지난달 지출" 대시보드. 인터넷 없이 더블클릭으로 열린다(밖에서 불러오는 글꼴·라이브러리 없음). 첫 화면 위쪽 "지난달 지출" 링크로 들어가고 "가계부로 돌아가기"로 돌아온다.
 - `supabase/schema.sql`: 거래 내역 표(`transactions`)와 설정 표(`settings`, 예산 등 저장) + GRANT + RLS.
 - `11월_가계지출.xlsx`, `월별지출-더보기/`: 연습용 엑셀. 앱의 "엑셀 가져오기"로 불러올 수 있다.
 - `sample-data.json`: 위 엑셀 6개(204건)를 합쳐 변환한 파일. 앱의 "예시 자료 불러오기" 버튼이 읽는다. 엑셀을 바꾸면 이 파일도 다시 만들어야 한다.

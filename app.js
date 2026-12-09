@@ -272,7 +272,7 @@ function renderList(rows, colors) {
 
   const empty = $('#empty');
   empty.hidden = shown.length > 0;
-  empty.textContent = rows.length ? '조건에 맞는 기록이 없어요.' : '아직 기록이 없어요. 첫 기록을 남기거나 "예시 자료 불러오기"를 눌러 보세요 ✨';
+  empty.textContent = rows.length ? '조건에 맞는 기록이 없어요.' : '아직 기록이 없어요. "입력" 메뉴에서 첫 기록을 남기거나 "예시 자료 불러오기"를 눌러 보세요 ✨';
 }
 
 function yearTotals(y) {

@@ -61,7 +61,8 @@ header, main, footer, .auth-view { position: relative; z-index: 1; }
 .brand-mark { font-size: 36px; filter: drop-shadow(0 0 12px rgba(232, 194, 122, 0.5)); }
 h1 { font-family: var(--serif); font-size: 28px; margin: 0; letter-spacing: 0.02em; color: var(--gold); }
 .brand-sub { margin: 0; font-size: 13px; color: var(--muted); }
-.top-actions { display: flex; align-items: center; gap: 8px; }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.top-link { text-decoration: none; display: inline-flex; align-items: center; }
 
 .badge {
   font-size: 12px; padding: 5px 10px; border-radius: 999px;
