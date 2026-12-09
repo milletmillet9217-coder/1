@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>가계부 앱</title>
+  <meta name="description" content="연말 느낌 가득한 가계부 앱" />
+  <meta name="theme-color" content="#0d1526" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="features/budget.css" />
+  <link rel="stylesheet" href="features/calendar.css" />
+  <link rel="stylesheet" href="features/insights.css" />
+  <link rel="stylesheet" href="features/sharecard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="app.js" defer></script>
+  <script src="features/budget.js" defer></script>
+  <script src="features/calendar.js" defer></script>
+  <script src="features/insights.js" defer></script>
+  <script src="features/sharecard.js" defer></script>
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <div class="lights" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🎄</span>
+      <div>
+        <h1>가계부 앱</h1>
+        <p class="brand-sub">한 해를 차곡차곡, 연말 에디션</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="modeBadge" class="badge" hidden></span>
+      <button id="snowToggle" class="icon-btn" type="button" title="눈 내리기 켜기/끄기" aria-label="눈 내리기 켜기/끄기">❄</button>
+      <button id="authBtn" class="btn ghost" type="button" hidden>로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 로그인 화면 (Supabase가 연결된 경우에만 보임) -->
+  <section id="authView" class="auth-view" hidden>
+    <div class="auth-card card">
+      <div class="auth-ornament" aria-hidden="true">✦</div>
+      <h2>올해의 마지막 장부를 열어요</h2>
+      <p class="muted">로그인하면 어느 기기에서든 내 가계부를 볼 수 있어요.</p>
+      <form id="authForm" class="auth-form">
+        <label>이메일<input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
+        <label>비밀번호<input type="password" name="password" required minlength="6" autocomplete="current-password" placeholder="6자 이상" /></label>
+        <p id="authMsg" class="auth-msg" role="status"></p>
+        <div class="auth-buttons">
+          <button class="btn gold" type="submit" data-action="login">로그인</button>
+          <button class="btn ghost" type="submit" data-action="signup">회원가입</button>
+        </div>
+      </form>
+      <button id="guestBtn" class="link-btn" type="button">로그인 없이 체험하기 (이 기기에만 저장)</button>
+    </div>
+  </section>
+
+  <main id="appView" hidden>
+    <!-- 월 이동 -->
+    <nav class="month-nav" aria-label="월 이동">
+      <button id="prevMonth" class="icon-btn" type="button" aria-label="이전 달">‹</button>
+      <h2 id="monthLabel" class="month-label">2026년 12월</h2>
+      <button id="nextMonth" class="icon-btn" type="button" aria-label="다음 달">›</button>
+      <button id="todayBtn" class="btn ghost small" type="button">이번 달</button>
+    </nav>
+
+    <!-- 요약 카드 -->
+    <section class="summary">
+      <article class="card stat">
+        <p class="stat-label">이번 달 수입</p>
+        <p id="sumIncome" class="stat-value income">0원</p>
+      </article>
+      <article class="card stat">
+        <p class="stat-label">이번 달 지출</p>
+        <p id="sumExpense" class="stat-value expense">0원</p>
+        <p id="sumCompare" class="stat-note"></p>
+      </article>
+      <article class="card stat highlight">
+        <p class="stat-label">남은 돈</p>
+        <p id="sumBalance" class="stat-value">0원</p>
+        <p id="sumCount" class="stat-note"></p>
+      </article>
+    </section>
+
+    <!-- 예산 (features/budget.js 가 채움) -->
+    <section id="budgetCard" class="card" hidden></section>
+
+    <div class="grid">
+      <!-- 입력 -->
+      <section class="card form-card">
+        <div class="card-head">
+          <h3 id="formTitle">새 기록 남기기</h3>
+          <button id="cancelEdit" class="link-btn" type="button" hidden>수정 취소</button>
+        </div>
+        <form id="entryForm" autocomplete="off">
+          <div class="kind-toggle" role="radiogroup" aria-label="구분">
+            <label><input type="radio" name="kind" value="지출" checked /><span>지출</span></label>
+            <label><input type="radio" name="kind" value="수입" /><span>수입</span></label>
+          </div>
+          <label>날짜<input type="date" name="date" required /></label>
+          <label>항목<input type="text" name="item" required maxlength="60" placeholder="예: 연말 모임 식사" /></label>
+          <label>금액<input type="text" name="amount" required inputmode="numeric" placeholder="0" /></label>
+          <div class="two">
+            <label>카테고리<input type="text" name="category" list="catList" required maxlength="20" placeholder="식비" /></label>
+            <label>결제수단<input type="text" name="payment" list="payList" maxlength="20" placeholder="신용카드" /></label>
+          </div>
+          <datalist id="catList"></datalist>
+          <datalist id="payList"></datalist>
+          <button id="submitBtn" class="btn gold block" type="submit">기록하기</button>
+        </form>
+        <div class="io">
+          <label class="btn ghost small file-btn">
+            엑셀 가져오기
+            <input id="importFile" type="file" accept=".xlsx,.xls,.csv" hidden />
+          </label>
+          <button id="exportBtn" class="btn ghost small" type="button">CSV로 내보내기</button>
+        </div>
+      </section>
+
+      <!-- 카테고리 도넛 -->
+      <section class="card chart-card">
+        <div class="card-head"><h3>어디에 썼을까</h3></div>
+        <div class="donut-wrap">
+          <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="카테고리별 지출 비율"></svg>
+          <ul id="legend" class="legend"></ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- 달력 · 한눈에 보기 (features/calendar.js, features/insights.js 가 채움) -->
+    <div class="grid even">
+      <section id="calendarCard" class="card" hidden></section>
+      <section id="insightCard" class="card" hidden></section>
+    </div>
+
+    <!-- 내역 -->
+    <section class="card list-card">
+      <div class="card-head">
+        <h3>이번 달 내역</h3>
+        <input id="search" class="search" type="search" placeholder="항목 검색" aria-label="항목 검색" />
+      </div>
+      <div id="chips" class="chips"></div>
+      <ul id="list" class="tx-list"></ul>
+      <p id="empty" class="empty" hidden>아직 기록이 없어요. 왼쪽에서 첫 기록을 남겨 보세요 ✨</p>
+    </section>
+
+    <!-- 한 해 흐름 -->
+    <section class="card year-card">
+      <div class="card-head">
+        <h3 id="yearTitle">2026년 한 해 흐름</h3>
+        <span class="muted small">막대를 누르면 그 달로 이동해요</span>
+      </div>
+      <div id="yearBars" class="year-bars"></div>
+    </section>
+
+    <!-- 연말 결산 -->
+    <section class="wrap card" aria-labelledby="wrapTitle">
+      <div class="wrap-ribbon" aria-hidden="true"></div>
+      <p class="wrap-kicker">Year in Review</p>
+      <h3 id="wrapTitle" class="wrap-title">2026 연말 결산</h3>
+      <div id="wrapGrid" class="wrap-grid"></div>
+      <p id="wrapMsg" class="wrap-msg"></p>
+      <!-- 결산 카드 저장 버튼 (features/sharecard.js 가 채움) -->
+      <div id="shareSlot" class="share-slot"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>🎁 가계부 앱 · 따뜻한 연말 보내세요</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

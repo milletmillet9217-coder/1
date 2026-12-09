@@ -1,0 +1,56 @@
+/* 이번 달 예산 */
+#budgetCard .bud-empty { margin: 0; color: var(--muted); }
+#budgetCard .bud-nums { font-variant-numeric: tabular-nums; }
+
+#budgetCard .bud-main { margin-bottom: 4px; }
+#budgetCard .bud-line { margin-bottom: 8px; font-size: 1.1rem; overflow-wrap: anywhere; }
+#budgetCard .bud-remain { margin: 8px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+#budgetCard .bud-track { background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
+#budgetCard .bud-big { height: 14px; }
+#budgetCard .bud-thin { height: 6px; }
+#budgetCard .bud-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pine);
+  transition: width 0.4s ease;
+}
+#budgetCard .bud-warn .bud-fill { background: var(--gold); }
+#budgetCard .bud-over .bud-fill { background: var(--berry); }
+#budgetCard .bud-main.bud-over .bud-remain { color: var(--berry); }
+#budgetCard .bud-main.bud-warn .bud-remain { color: var(--gold); }
+
+#budgetCard .bud-cats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin-top: 18px;
+}
+#budgetCard .bud-cat { cursor: pointer; min-width: 0; border-radius: 6px; }
+#budgetCard .bud-cat:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+#budgetCard .bud-cat-top { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 0.9rem; min-width: 0; }
+#budgetCard .bud-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+#budgetCard .bud-cat-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#budgetCard .bud-cat-nums { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+#budgetCard .bud-cat.bud-over .bud-cat-nums { color: var(--berry); }
+
+#budgetCard .bud-sub { margin: 16px 0 8px; color: var(--muted); font-size: 0.88rem; }
+#budgetCard .bud-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 14px;
+}
+#budgetCard .bud-form label { min-width: 0; }
+#budgetCard .bud-total-field { max-width: 320px; }
+#budgetCard .bud-hint { margin: 12px 0 0; color: var(--gold); font-size: 0.88rem; }
+#budgetCard .bud-actions { display: flex; gap: 8px; margin-top: 16px; }
+
+@media (max-width: 560px) {
+  #budgetCard .bud-cats { grid-template-columns: minmax(0, 1fr); }
+  #budgetCard .bud-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #budgetCard .bud-total-field { max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #budgetCard .bud-fill { transition: none; }
+}

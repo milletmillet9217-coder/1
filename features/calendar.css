@@ -1,0 +1,77 @@
+/* 달력으로 보기 (features/calendar.js 가 그림) */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.cal-dow {
+  text-align: center; font-size: 12px; color: var(--muted); padding: 2px 0 4px;
+}
+.cal-dow.cal-sun { color: var(--berry); }
+.cal-dow.cal-sat { color: #7fb2e5; }
+.cal-blank { min-height: 52px; }
+
+.cal-day {
+  position: relative; min-width: 0; min-height: 52px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
+  padding: 6px 2px; border-radius: 10px; cursor: pointer;
+  font: inherit; line-height: 1.1; color: var(--cream);
+  background: rgba(0, 0, 0, 0.18); border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.15s, filter 0.15s;
+}
+.cal-day:hover { filter: brightness(1.15); }
+.cal-day:active { transform: translateY(1px); }
+.cal-day:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cal-num { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cal-amt {
+  max-width: 100%; font-size: 10.5px; font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden;
+}
+.cal-day .cal-dot {
+  position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--pine);
+}
+.cal-day.cal-sun .cal-num { color: var(--berry); }
+.cal-day.cal-sat .cal-num { color: #7fb2e5; }
+
+/* 지출 진하기 4단계 (달력 칸 배경과 범례 색 칸에 함께 쓴다) */
+.cal-l1 { background: rgba(224, 98, 107, 0.18); }
+.cal-l2 { background: rgba(224, 98, 107, 0.34); }
+.cal-l3 { background: rgba(224, 98, 107, 0.55); }
+.cal-l4 { background: rgba(224, 98, 107, 0.8); }
+
+/* 오늘: 금색 테두리 */
+.cal-day.is-today { box-shadow: 0 0 0 2px var(--gold) inset; }
+
+/* 선택한 날: 금색 바탕 */
+.cal-day.is-selected,
+.cal-day.is-selected .cal-num,
+.cal-day.is-selected .cal-amt { color: #2a1c05; }
+.cal-day.is-selected { background: var(--gold); border-color: var(--gold); }
+.cal-day.is-selected .cal-dot { background: #2a1c05; }
+
+/* 범례 */
+.cal-legend {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px;
+  margin-top: 12px; font-size: 12px; color: var(--muted);
+}
+.cal-swatches { display: inline-flex; gap: 3px; }
+.cal-swatches i {
+  display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cal-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.cal-legend-item .cal-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--pine);
+}
+
+@media (max-width: 560px) {
+  .cal-grid { gap: 4px; }
+  .cal-blank, .cal-day { min-height: 42px; }
+  .cal-day { padding: 4px 1px; gap: 2px; }
+  .cal-num { font-size: 12px; }
+  .cal-amt { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-day { transition: none; }
+}

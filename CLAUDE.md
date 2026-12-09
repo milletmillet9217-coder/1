@@ -1,0 +1,50 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+# 이 폴더의 규칙
+
+이 폴더는 비개발자가 만드는 웹 가계부 서비스입니다. AI는 목표에 맞게 알아서 판단해 코드를 작성해도 됩니다.
+
+## 사용하는 기술
+
+- 화면: HTML · CSS · JavaScript (빌드 없이 바로 배포되는 구성). 필요한 라이브러리는 CDN으로 불러온다.
+- 서버 쪽 코드: Vercel 서버 함수(`api/` 폴더의 JavaScript 파일).
+- 데이터 저장과 로그인: Supabase. 표 구조는 `supabase/schema.sql`.
+- 배포: GitHub 저장소 → Vercel.
+
+## 설명하는 방식
+
+- 나는 개발자가 아니다. 무엇을 했는지 쉬운 말로 짧게 설명해 줘. 처음 나오는 용어는 한 줄로 풀어 줘.
+- 끝나면 내가 화면에서 무엇을 확인하면 되는지 알려 줘.
+
+## 키 규칙
+
+- 비밀 키(서버에서만 쓰는 키)는 코드 파일에 직접 쓰지 않는다. Vercel 환경변수에서 읽는다.
+- 환경변수 이름: Supabase 주소 = `SUPABASE_URL`, Supabase 공개용 키 = `SUPABASE_ANON_KEY`, Gemini 키 = `GEMINI_API_KEY`, 토스페이먼츠 시크릿 키 = `TOSS_SECRET_KEY`.
+- Supabase 주소와 공개용 키(anon 또는 publishable)는 화면에 전달돼도 된다. service_role(secret) 키는 절대 화면 코드에 넣지 않는다.
+- `.env` 파일은 압축·업로드·공유 대상에서 뺀다(`.gitignore`에 포함).
+
+## Supabase 표를 만들 때
+
+- 새 표를 만들면 권한(GRANT)과 행 규칙(RLS)을 함께 설정하는 SQL을 같이 만든다.
+- 지우거나 바꾸는 SQL은 실행 전에 무엇이 바뀌는지 먼저 알려 줘.
+
+화면과 브라우저 탭의 앱 이름은 **가계부 앱**으로 표시한다.
+
+## 폴더 구성
+
+- `index.html`, `style.css`, `app.js`: 화면과 동작.
+- `api/config.js`: Vercel 환경변수에서 Supabase 주소·공개용 키를 화면에 전달. 설정이 없으면 앱은 "이 기기에만 저장" 모드(localStorage)로 동작한다.
+- `features/`: 기능별 파일(예산 `budget`, 달력 `calendar`, 소비 분석 `insights`, 결산 카드 이미지 `sharecard`). 각 기능은 JS·CSS 한 쌍이고, `app.js` 맨 아래의 `window.Ledger` 창구(`Ledger.on('render', ...)` 등)만 써서 붙는다. 새 기능도 같은 방식으로 추가한다.
+- `supabase/schema.sql`: 거래 내역 표(`transactions`)와 설정 표(`settings`, 예산 등 저장) + GRANT + RLS.
+- `11월_가계지출.xlsx`, `월별지출-더보기/`: 연습용 엑셀. 앱의 "엑셀 가져오기"로 불러올 수 있다.
+
+## 엑셀 자료 형식
+
+시트 이름은 `지출내역`, 첫 줄이 제목 줄이다. 열: 날짜 · 구분(지출/수입) · 항목 · 금액(원 단위 정수) · 카테고리 · 결제수단.
+
+- 카테고리 목록은 코드에 고정하지 말고 데이터에서 읽어 온다(파일마다 종류가 다름).
+- Windows 터미널에서 Python으로 한글을 출력할 때는 `PYTHONIOENCODING=utf-8`을 붙인다.
+
+@AGENTS.md
