@@ -1,0 +1,9 @@
+# 웹사이트에 올릴 필요가 없는 파일 (GitHub에는 그대로 둔다)
+CLAUDE.md
+AGENTS.md
+README.md
+*.xlsx
+월별지출-더보기
+supabase
+.claude
+.env*
