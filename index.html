@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="features/quickadd.css" />
   <link rel="stylesheet" href="features/datatools.css" />
   <link rel="stylesheet" href="features/cardimport.css" />
+  <link rel="stylesheet" href="features/chat.css" />
   <link rel="stylesheet" href="features/dashboard.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="app.js" defer></script>
@@ -38,6 +39,7 @@
   <script src="features/datatools.js" defer></script>
   <script src="features/cardparse.js" defer></script>
   <script src="features/cardimport.js" defer></script>
+  <script src="features/chat.js" defer></script>
   <script src="features/dashboard.js" defer></script>
 </head>
 <body>
@@ -231,6 +233,9 @@
   <footer class="foot">
     <p>🎁 가계부 앱 · 따뜻한 연말 보내세요</p>
   </footer>
+
+  <!-- AI 채팅 (features/chat.js 가 채움, 로그인했을 때만 보임) -->
+  <div id="chatRoot" hidden></div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>

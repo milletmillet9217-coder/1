@@ -40,6 +40,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `dashboard/index.html`, `dashboard/data.js`: 가상 지출 5건으로 만든 "지난달 지출" 대시보드. 인터넷 없이 더블클릭으로 열린다(밖에서 불러오는 글꼴·라이브러리 없음). 첫 화면 위쪽 "지난달 지출" 링크로 들어가고 "가계부로 돌아가기"로 돌아온다.
 - `카드명세서-예시/`: 카드 내역 가져오기 연습용 가짜 자료(삼성카드 모양 엑셀, 신한카드 모양 CSV, 카드 문자). 입력 메뉴의 "카드 내역 가져오기"에 올려 볼 수 있다. 가맹점별로 기억한 카테고리는 설정 `merchantCats`에 저장된다.
 - 로그인: 이메일·비밀번호, Google 로그인(`app.js`의 `#googleBtn` → Supabase `signInWithOAuth`), 로그인 없이 체험하기 세 가지. Google 쪽 설정은 Google Cloud 프로젝트 `ledger-login-practice`(동의 화면: 외부·테스트 상태, 권한은 이메일·기본 프로필만)에 있고, 클라이언트 ID·시크릿은 Supabase 대시보드(Authentication → Sign In / Providers → Google)에만 저장한다. 코드·환경변수에는 넣지 않는다.
+- AI 채팅: 화면은 `features/chat.js`·`chat.css`(오른쪽 아래 "AI에게 묻기", 로그인했을 때만 보임), 서버는 `api/chat.js`. 서버 함수가 로그인 토큰을 확인하고(없으면 401) 그 사람 권한으로 `transactions`의 최근 12개월 기록을 읽어 월·카테고리·결제수단·항목별 합계와 건수를 계산한 뒤, 그 요약만 Gemini(`gemini-3.5-flash-lite`)에 보낸다. 순위·금액 표는 서버가 계산한 값을 그대로 돌려주고 Gemini는 표 종류 선택과 설명만 한다. Gemini 키는 Vercel 환경변수 `GEMINI_API_KEY`(Production)와 내 컴퓨터의 `.env.local`에만 둔다. 로그인 상태는 `Ledger.on('auth', ...)`와 `Ledger.auth.token()`으로 받는다.
 - `scripts/dev-server.js`: 내 컴퓨터에서 로그인 되는 상태로 앱을 띄우는 작은 서버(`node scripts/dev-server.js` → `http://localhost:3000`). `.env.local`의 Supabase 주소·공개용 키를 읽는다. 배포에는 포함되지 않는다.
 - `supabase/schema.sql`: 거래 내역 표(`transactions`)와 설정 표(`settings`, 예산 등 저장) + GRANT + RLS.
 - `11월_가계지출.xlsx`, `월별지출-더보기/`: 연습용 엑셀. 앱의 "엑셀 가져오기"로 불러올 수 있다.

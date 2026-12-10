@@ -135,6 +135,7 @@ async function init() {
 async function onUser(user) {
   const same = (state.user && user && state.user.id === user.id);
   state.user = user;
+  emit('auth', user); // 로그인·로그아웃을 기능 모듈에 알린다 (예: AI 채팅창 보이기/숨기기)
   if (user) {
     if (same && state.store !== LocalStore) return;
     $('#authBtn').textContent = '로그아웃';
@@ -768,6 +769,15 @@ window.Ledger = {
   on(evt, fn) { (listeners[evt] = listeners[evt] || []).push(fn); },
   monthRows, sum, byCategory, yearTotals, colorMap, wrapStats, goMonth,
   rerender: () => render(),
+  // 로그인 정보: user() 는 로그인한 사람(없으면 null), token() 은 서버 함수에 보낼 로그인 증표
+  auth: {
+    user: () => state.user || null,
+    async token() {
+      if (!state.sb || !state.user) return null;
+      const { data } = await state.sb.auth.getSession();
+      return data && data.session ? data.session.access_token : null;
+    },
+  },
   // 하루만 보기 (같은 날을 다시 누르면 해제, null이면 해제)
   setDay(date) {
     state.filterDay = date && date !== state.filterDay ? date : null;
