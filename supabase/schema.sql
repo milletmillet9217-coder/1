@@ -74,3 +74,40 @@ create policy "내 설정만 고치기" on public.settings
 drop policy if exists "내 설정만 지우기" on public.settings;
 create policy "내 설정만 지우기" on public.settings
   for delete to authenticated using ((select auth.uid()) = user_id);
+
+
+-- ─────────────────────────────────────────────
+-- 결제 기록 표: AI 상담 이용권(1,000원) 결제가 승인되면 한 줄 저장한다.
+-- 이것도 새 표를 "만들기만" 합니다.
+-- 서버(api/pay-confirm.js)가 토스페이먼츠 승인을 마친 뒤 로그인한 사람의 권한으로 넣는다.
+-- 채팅을 열 때는 이 표만 믿지 않고 토스에 그 주문이 결제 완료인지 다시 확인한다(api/_pay.js).
+create table if not exists public.payments (
+  id           uuid primary key default gen_random_uuid(),
+  user_id      uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  order_id     text not null unique check (char_length(order_id) between 6 and 64),
+  payment_key  text not null check (char_length(payment_key) between 1 and 200),
+  product      text not null default 'ai_chat' check (product = 'ai_chat'),
+  amount       integer not null check (amount = 1000),
+  status       text not null check (status = 'DONE'),
+  approved_at  timestamptz,
+  created_at   timestamptz not null default now()
+);
+
+create index if not exists payments_user_idx on public.payments (user_id, created_at desc);
+
+-- 권한(GRANT): 로그인한 사용자는 자기 결제 기록을 보고 넣기만 할 수 있다(고치기·지우기 없음).
+revoke all on public.payments from anon;
+revoke all on public.payments from authenticated;
+grant select, insert on public.payments to authenticated;
+
+-- 행 규칙(RLS): 자기 기록만 보고, 자기 주문번호(chat-<내 ID>-…)로만 넣을 수 있다.
+alter table public.payments enable row level security;
+
+drop policy if exists "내 결제만 보기" on public.payments;
+create policy "내 결제만 보기" on public.payments
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists "내 결제만 넣기" on public.payments;
+create policy "내 결제만 넣기" on public.payments
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id and order_id like 'chat-' || (select auth.uid())::text || '-%');

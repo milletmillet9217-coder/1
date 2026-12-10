@@ -28,7 +28,8 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
 
   // api/ 폴더의 서버 함수: Vercel 이 하는 것처럼 req.body, res.status(), res.json() 을 붙여서 부른다
-  const api = /^\/api\/([a-z0-9_-]+)$/i.exec(url.pathname);
+  // _ 로 시작하는 파일(공용 도구)은 Vercel 처럼 바깥에 열지 않는다
+  const api = /^\/api\/([a-z0-9][a-z0-9_-]*)$/i.exec(url.pathname);
   if (api) {
     const file = path.join(root, 'api', api[1] + '.js');
     if (!fs.existsSync(file)) { res.statusCode = 404; return res.end('not found'); }

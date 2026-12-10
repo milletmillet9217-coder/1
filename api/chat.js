@@ -4,6 +4,8 @@
 // 5) 순위·금액 표는 서버가 계산한 값으로 만들어 돌려주고, Gemini는 어떤 표를 보여 줄지 고르고 설명만 한다.
 // Gemini 키는 Vercel 환경변수 GEMINI_API_KEY 에서만 읽는다. 화면으로 내보내지 않는다.
 
+const { hasPass } = require('./_pay');
+
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const MONTHS_BACK = 12;      // 이번 달을 포함해 최근 12개월
 const MAX_QUESTION = 300;    // 질문 글자 수 제한
@@ -271,6 +273,11 @@ module.exports = async (req, res) => {
   let user = null;
   try { user = await getUser(url, anonKey, token); } catch { /* 아래에서 거절 */ }
   if (!user) return send(res, 401, { error: 'login_required', message: '로그인이 필요해요. 다시 로그인해 주세요.' });
+
+  // 이용권 확인: AI 상담 이용권(1,000원)을 결제해 토스 승인이 끝난 사람만 쓸 수 있다
+  let paid = false;
+  try { paid = await hasPass(token, user.id); } catch { paid = false; }
+  if (!paid) return send(res, 402, { error: 'payment_required', message: 'AI 상담 이용권(1,000원)을 결제하면 채팅이 열려요.' });
 
   if (!geminiKey) return send(res, 503, { error: 'not_configured', message: 'AI 채팅이 아직 준비되지 않았어요.' });
 
