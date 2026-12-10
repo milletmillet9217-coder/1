@@ -36,8 +36,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `index.html`, `style.css`, `app.js`: 화면과 동작.
 - `api/config.js`: Vercel 환경변수에서 Supabase 주소·공개용 키를 화면에 전달. 설정이 없으면 앱은 "이 기기에만 저장" 모드(localStorage)로 동작한다.
-- `features/`: 기능별 파일(예산 `budget`, 달력 `calendar`, 소비 분석 `insights`, 결산 카드 이미지 `sharecard`, 월별 대시보드·메뉴 전환 `dashboard`, 고정 지출 `recurring`, 저축 목표 `goals`, 통합 검색 `search`, 월별 추세 `trends`, 빠른 입력 `quickadd`, 데이터 관리 `datatools`). 각 기능은 JS·CSS 한 쌍이고, `app.js` 맨 아래의 `window.Ledger` 창구(`Ledger.on('render', ...)` 등)만 써서 붙는다. 새 기능도 같은 방식으로 추가한다. 기록을 넣고·고치고·지울 때는 `Ledger.addRows / updateRows / removeRows`, 설정 저장은 `Ledger.settings`만 쓴다. 메뉴에 어떤 카드가 보일지는 `features/dashboard.js`의 `VIEWS` 표에서 정한다.
+- `features/`: 기능별 파일(예산 `budget`, 달력 `calendar`, 소비 분석 `insights`, 결산 카드 이미지 `sharecard`, 월별 대시보드·메뉴 전환 `dashboard`, 고정 지출 `recurring`, 저축 목표 `goals`, 통합 검색 `search`, 월별 추세 `trends`, 빠른 입력 `quickadd`, 데이터 관리 `datatools`, 카드 내역 가져오기 `cardimport` + 읽기 규칙 `cardparse`). 각 기능은 JS·CSS 한 쌍이고, `app.js` 맨 아래의 `window.Ledger` 창구(`Ledger.on('render', ...)` 등)만 써서 붙는다. 새 기능도 같은 방식으로 추가한다. 기록을 넣고·고치고·지울 때는 `Ledger.addRows / updateRows / removeRows`, 설정 저장은 `Ledger.settings`만 쓴다. 메뉴에 어떤 카드가 보일지는 `features/dashboard.js`의 `VIEWS` 표에서 정한다.
 - `dashboard/index.html`, `dashboard/data.js`: 가상 지출 5건으로 만든 "지난달 지출" 대시보드. 인터넷 없이 더블클릭으로 열린다(밖에서 불러오는 글꼴·라이브러리 없음). 첫 화면 위쪽 "지난달 지출" 링크로 들어가고 "가계부로 돌아가기"로 돌아온다.
+- `카드명세서-예시/`: 카드 내역 가져오기 연습용 가짜 자료(삼성카드 모양 엑셀, 신한카드 모양 CSV, 카드 문자). 입력 메뉴의 "카드 내역 가져오기"에 올려 볼 수 있다. 가맹점별로 기억한 카테고리는 설정 `merchantCats`에 저장된다.
+- 로그인: 이메일·비밀번호, Google 로그인(`app.js`의 `#googleBtn` → Supabase `signInWithOAuth`), 로그인 없이 체험하기 세 가지. Google 쪽 설정은 Google Cloud 프로젝트 `ledger-login-practice`(동의 화면: 외부·테스트 상태, 권한은 이메일·기본 프로필만)에 있고, 클라이언트 ID·시크릿은 Supabase 대시보드(Authentication → Sign In / Providers → Google)에만 저장한다. 코드·환경변수에는 넣지 않는다.
+- `scripts/dev-server.js`: 내 컴퓨터에서 로그인 되는 상태로 앱을 띄우는 작은 서버(`node scripts/dev-server.js` → `http://localhost:3000`). `.env.local`의 Supabase 주소·공개용 키를 읽는다. 배포에는 포함되지 않는다.
 - `supabase/schema.sql`: 거래 내역 표(`transactions`)와 설정 표(`settings`, 예산 등 저장) + GRANT + RLS.
 - `11월_가계지출.xlsx`, `월별지출-더보기/`: 연습용 엑셀. 앱의 "엑셀 가져오기"로 불러올 수 있다.
 - `sample-data.json`: 위 엑셀 6개(204건)를 합쳐 변환한 파일. 앱의 "예시 자료 불러오기" 버튼이 읽는다. 엑셀을 바꾸면 이 파일도 다시 만들어야 한다.

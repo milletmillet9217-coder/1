@@ -113,6 +113,15 @@ async function init() {
   } catch { /* 서버 함수가 없으면 이 기기 저장 모드 */ }
 
   if (cfg && cfg.url && cfg.anonKey && window.supabase) {
+    // Google 로그인 창에서 취소하거나 실패해서 돌아오면 주소 끝에 이유가 붙어 온다 → 로그인 화면에 알려 준다
+    const back = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+    if (back.get('error') || back.get('error_description')) {
+      $('#authMsg').className = 'auth-msg';
+      $('#authMsg').textContent = back.get('error') === 'access_denied'
+        ? 'Google 로그인을 취소했어요. 다시 시도해 주세요.'
+        : 'Google 로그인을 마치지 못했어요. 잠시 뒤에 다시 시도해 주세요.';
+      history.replaceState(null, '', location.pathname);
+    }
     state.sb = window.supabase.createClient(cfg.url, cfg.anonKey);
     state.sb.auth.onAuthStateChange((_event, session) => {
       // 콜백 안에서 바로 Supabase를 다시 부르면 멈출 수 있어 한 박자 늦춘다
@@ -652,6 +661,21 @@ function bindUI() {
     } else {
       msg.textContent = '';
       e.currentTarget.reset();
+    }
+  });
+  // Google 로그인: Google 화면으로 갔다가 이 주소로 돌아온다. 이메일과 기본 프로필만 요청한다(Supabase 기본값).
+  $('#googleBtn').addEventListener('click', async () => {
+    const msg = $('#authMsg');
+    msg.className = 'auth-msg';
+    msg.textContent = 'Google 로그인 화면으로 이동해요…';
+    const { error } = await state.sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: location.origin + '/' },
+    });
+    if (error) {
+      msg.textContent = /not enabled|unsupported provider/i.test(error.message)
+        ? 'Google 로그인이 아직 준비되지 않았어요.'
+        : 'Google 로그인을 시작하지 못했어요. 잠시 뒤에 다시 시도해 주세요.';
     }
   });
   $('#guestBtn').addEventListener('click', async () => {

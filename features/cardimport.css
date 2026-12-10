@@ -1,0 +1,89 @@
+/* 카드 내역 가져오기 — features/cardimport.css */
+#cardCard .ci-help { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+#cardCard .ci-msg { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--card-line); border-radius: 10px; background: rgba(232, 194, 122, 0.08); color: var(--cream); font-size: 0.88rem; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+
+#cardCard .ci-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+
+/* 파일 고르기: 진짜 input 은 숨기고 라벨을 버튼처럼 */
+#cardCard .ci-file { position: relative; cursor: pointer; display: inline-block; margin: 0; }
+#cardCard .ci-file input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+#cardCard .ci-file input[type="file"]:disabled { cursor: not-allowed; }
+#cardCard .ci-file:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+#cardCard .ci-paste { margin-top: 12px; }
+#cardCard textarea,
+#cardCard input[type="text"],
+#cardCard select {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: var(--cream);
+  font: inherit;
+  max-width: 100%;
+}
+#cardCard textarea { width: 100%; resize: vertical; line-height: 1.5; }
+#cardCard select option { background: #131c33; color: var(--cream); }
+#cardCard textarea:focus-visible,
+#cardCard input:focus-visible,
+#cardCard select:focus-visible,
+#cardCard button:focus-visible,
+#cardCard summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+#cardCard .ci-where { margin-top: 14px; font-size: 0.82rem; color: var(--muted); }
+#cardCard .ci-where summary { cursor: pointer; color: var(--gold); }
+#cardCard .ci-where ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.6; }
+
+/* 끌어다 놓기 */
+#cardCard.ci-drag { outline: 2px dashed var(--gold); outline-offset: -6px; background: rgba(232, 194, 122, 0.1); }
+#cardCard.ci-busy { cursor: progress; }
+
+/* 미리보기 */
+#cardCard .ci-summary { margin: 0 0 8px; color: var(--cream); font-size: 0.95rem; }
+#cardCard .ci-skipped { margin: 0 0 10px; font-size: 0.84rem; color: var(--muted); }
+#cardCard .ci-skipped summary { cursor: pointer; color: var(--gold); }
+#cardCard .ci-skipped p { margin: 6px 0 0; line-height: 1.5; }
+#cardCard .ci-pay { margin: 8px 0; }
+#cardCard .ci-pay label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); }
+#cardCard .ci-pay input { flex: 0 1 200px; min-width: 0; }
+#cardCard .ci-tools { display: flex; gap: 8px; margin: 8px 0; }
+
+#cardCard .ci-table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--card-line); border-radius: 12px; -webkit-overflow-scrolling: touch; }
+#cardCard .ci-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 640px; }
+#cardCard .ci-table th {
+  position: sticky; top: 0; z-index: 1;
+  background: #131c33; color: var(--gold); font-weight: 600; text-align: left;
+  padding: 6px 8px; border-bottom: 1px solid var(--card-line); white-space: nowrap;
+}
+#cardCard .ci-table td { padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); vertical-align: middle; }
+#cardCard .ci-table th.ci-c-amt,
+#cardCard .ci-table td.ci-c-amt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#cardCard .ci-c-chk { width: 34px; text-align: center; }
+#cardCard .ci-c-date { white-space: nowrap; color: var(--muted); }
+#cardCard .ci-c-item input { width: 100%; min-width: 130px; padding: 4px 8px; }
+#cardCard .ci-c-cat input { width: 100%; min-width: 90px; padding: 4px 8px; }
+#cardCard .ci-c-kind select { padding: 4px 6px; }
+#cardCard .ci-exp { color: var(--berry); }
+#cardCard .ci-inc { color: var(--pine); }
+#cardCard .ci-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+#cardCard tr.ci-dup td { opacity: 0.55; }
+#cardCard tr.ci-dup td.ci-c-chk,
+#cardCard tr.ci-dup td.ci-c-tag { opacity: 1; }
+
+#cardCard .ci-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; white-space: nowrap; border: 1px solid var(--card-line); color: var(--muted); }
+#cardCard .ci-tag-mem { color: var(--pine); border-color: rgba(111, 199, 154, 0.5); }
+#cardCard .ci-tag-guess { color: var(--gold); border-color: rgba(232, 194, 122, 0.5); }
+#cardCard .ci-tag-dup { color: var(--berry); border-color: rgba(224, 98, 107, 0.5); }
+
+#cardCard .ci-foot { margin-top: 12px; }
+#cardCard .ci-foot .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+@media (max-width: 480px) {
+  #cardCard textarea,
+  #cardCard input[type="text"],
+  #cardCard select { font-size: 16px; }
+  #cardCard .ci-actions > .btn { flex: 1 1 100%; text-align: center; }
+  #cardCard .ci-tools > .btn { flex: 1 1 0; }
+  #cardCard .ci-pay input { flex: 1 1 100%; }
+}

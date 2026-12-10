@@ -287,6 +287,14 @@
         await L().settings.set('recurring', nr);
       }
 
+      // 카드 내역 가져오기가 기억해 둔 "가맹점 → 카테고리"도 새 이름으로 바꾼다
+      var mc = L().settings.get('merchantCats', null);
+      if (mc && typeof mc === 'object' && Object.keys(mc).some(function (k) { return mc[k] === oldName; })) {
+        var nm = {};
+        Object.keys(mc).forEach(function (k) { nm[k] = mc[k] === oldName ? newName : mc[k]; });
+        await L().settings.set('merchantCats', nm);
+      }
+
       el.newCat.value = '';
       L().toast(n + "건을 '" + newName + "'(으)로 바꿨어요");
     } catch (e) {

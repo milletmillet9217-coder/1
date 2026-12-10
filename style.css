@@ -229,6 +229,9 @@ input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rg
 .auth-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .auth-msg { min-height: 20px; font-size: 13px; color: var(--berry); margin: 0 0 8px; }
 .auth-msg.ok { color: var(--pine); }
+.auth-or { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: var(--muted); font-size: 12px; }
+.auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--card-line); }
+.auth-google { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-bottom: 14px; }
 #guestBtn { margin-top: 16px; }
 
 .foot { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 20px 34px; }

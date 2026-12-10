@@ -17,7 +17,7 @@
   // 메뉴마다 보여 줄 화면 조각 (main 바로 아래 요소들)
   var VIEWS = {
     dashboard: ['#dashboardView'],
-    entry: ['.summary', '.grid:not(.even)', '#recurringCard'],
+    entry: ['.summary', '.grid:not(.even)', '#cardCard', '#recurringCard'],
     list: ['.summary', '.list-card'],
     search: ['#searchCard'],
     budget: ['#budgetCard', '#goalsCard'],
