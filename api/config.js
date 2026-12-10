@@ -8,5 +8,7 @@ module.exports = (req, res) => {
   res.status(200).json({
     url: process.env.SUPABASE_URL || '',
     anonKey: looksSecret ? '' : anonKey,
+    // Google 로그인용 Client ID (공개돼도 되는 값. 보안 비밀번호는 쓰지 않는다)
+    googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   });
 };

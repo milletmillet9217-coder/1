@@ -123,12 +123,59 @@ async function init() {
       history.replaceState(null, '', location.pathname);
     }
     state.sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+    setupGoogle(cfg.googleClientId);
     state.sb.auth.onAuthStateChange((_event, session) => {
       // 콜백 안에서 바로 Supabase를 다시 부르면 멈출 수 있어 한 박자 늦춘다
       setTimeout(() => onUser(session ? session.user : null), 0);
     });
   } else {
     await enterApp(LocalStore, '이 기기에만 저장');
+  }
+}
+
+/* ---------- Google 로그인 (보안 비밀번호 없이 Client ID 만 쓰는 방식) ----------
+   Google이 그려 주는 버튼으로 로그인하면 Google이 "로그인 확인증(ID 토큰)"을 준다.
+   그 확인증을 Supabase에 넘기면 Supabase가 Google 서명과 Client ID를 검사해 로그인시킨다. */
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = src; el.async = true;
+    el.onload = resolve; el.onerror = reject;
+    document.head.appendChild(el);
+  });
+}
+
+async function setupGoogle(clientId) {
+  const slot = $('#googleSlot');
+  if (!clientId) { slot.hidden = true; $('#authOr').hidden = true; return; }
+  try {
+    await loadScript('https://accounts.google.com/gsi/client');
+    // 한 번 쓰고 버리는 확인 번호(nonce): 남의 확인증을 다시 쓰는 것을 막는다
+    const raw = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, '0')).join('');
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+    const hashed = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    window.google.accounts.id.initialize({
+      client_id: clientId,
+      nonce: hashed,
+      auto_select: false,
+      itp_support: true,
+      use_fedcm_for_button: true,
+      callback: async (resp) => {
+        const msg = $('#authMsg');
+        msg.className = 'auth-msg';
+        msg.textContent = 'Google 계정을 확인하고 있어요…';
+        const { error } = await state.sb.auth.signInWithIdToken({ provider: 'google', token: resp.credential, nonce: raw });
+        msg.textContent = error ? 'Google 로그인을 마치지 못했어요. 잠시 뒤에 다시 시도해 주세요.' : '';
+        if (error) console.error(error);
+      },
+    });
+    window.google.accounts.id.renderButton(slot, {
+      type: 'standard', theme: 'filled_black', size: 'large', shape: 'pill',
+      text: 'signin_with', logo_alignment: 'center', locale: 'ko', width: 300,
+    });
+  } catch (e) {
+    console.error(e);
+    slot.textContent = 'Google 로그인 버튼을 불러오지 못했어요. 새로고침해 주세요.';
   }
 }
 
@@ -665,20 +712,6 @@ function bindUI() {
     }
   });
   // Google 로그인: Google 화면으로 갔다가 이 주소로 돌아온다. 이메일과 기본 프로필만 요청한다(Supabase 기본값).
-  $('#googleBtn').addEventListener('click', async () => {
-    const msg = $('#authMsg');
-    msg.className = 'auth-msg';
-    msg.textContent = 'Google 로그인 화면으로 이동해요…';
-    const { error } = await state.sb.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: location.origin + '/' },
-    });
-    if (error) {
-      msg.textContent = /not enabled|unsupported provider/i.test(error.message)
-        ? 'Google 로그인이 아직 준비되지 않았어요.'
-        : 'Google 로그인을 시작하지 못했어요. 잠시 뒤에 다시 시도해 주세요.';
-    }
-  });
   $('#guestBtn').addEventListener('click', async () => {
     $('#authBtn').textContent = '로그인';
     $('#authBtn').hidden = false;
